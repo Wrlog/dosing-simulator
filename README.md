@@ -15,6 +15,15 @@ should be used to guide a patient's treatment. There's no patient data in the
 repo: the app runs from the structural model and the parameters you enter, and
 doesn't need any individual-level records, NONMEM datasets or output tables.
 
+## Versions
+
+- **v2.0** (this branch, `main`): the general simulator described below.
+- **piperacillin-v1** (branch `piperacillin`): the original app, tied to the free
+  piperacillin model of Tan et al. (*Antimicrob Agents Chemother* 2025), with three
+  sliders and an mrgsolve model. It is the version described in Chapter 2, Section 2.5,
+  of the author's doctoral dissertation (University of Cincinnati); its README lists
+  the values to check it against.
+
 ## Model
 
 Two compartments with first-order elimination from the central compartment,
@@ -94,6 +103,7 @@ runs that check before every deploy.
 - `tests/test_pk_engine.R`: the engine check
 - `models/TwoCompartment.cpp`: the original mrgsolve model the engine
   reproduces, kept as a reference
+- `examples/piperacillin_example.R`: the piperacillin example below, without the app
 
 ## Using real estimates
 
@@ -120,6 +130,36 @@ sim <- simulate_population(
 This returns one row per subject per time point (`ID`, `TIME`, `IPRED` and the
 individual parameters).
 
+## Example: the piperacillin model
+
+The free piperacillin model of the original app (dissertation Table 2.4) can be entered
+here. `Rscript examples/piperacillin_example.R` runs it without the app.
+
+| Setting | Value |
+|---|---|
+| CL, V1, Q, V2 | 8.95 L/h, 22.4 L, 2.51 L/h, 4.48 L |
+| Reference weight, renal function | 70 kg, 120 mL/min/1.73m² |
+| Renal exponent on CL | 0.457 |
+| Allometric scaling | on |
+| Between-subject CV on CL, V1 | 27.6%, 38.9% |
+| Between-occasion CV on CL | 0 |
+| Body weight, renal function | 20–29 kg, 140–150 mL/min/1.73m² |
+| Regimen | mg/kg, 0.5 h infusions every 2 h, 24 h simulation |
+| Targets | 8 and 32 mg/L |
+| Virtual subjects, seed, time step | 1000, 123, 0.1 h (the defaults) |
+
+The CVs are not the 27.1% and 37.5% printed in Table 2.4. The table reports the model's
+variances (ω² 0.0733 and 0.141) as √ω², while the app converts a CV with log(1 + CV²); 27.6%
+and 38.9% give back the model's variances. The occasion term is 0 because the original app
+simulates the intraoperative occasion, the model's reference.
+
+With these inputs the app shows, at 15 mg/kg, trough above 8 mg/L in 98.1% and above
+32 mg/L in 30.1% of subjects (median trough 25.2 mg/L); at 55 mg/kg, 100.0% and 96.9%
+(92.3 mg/L). The original app reports 98.5% and 32.7%, and 100.0% and 98.1%, for the same
+doses. The small differences are expected: the original draws renal function over 140–149
+rather than 140–150, uses different random numbers, and takes the lowest concentration
+after hour 20 rather than over the final dosing interval (22–24 h).
+
 ## License
 
-MIT
+MIT (see LICENSE).
